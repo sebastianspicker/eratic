@@ -11,7 +11,9 @@ npm --prefix apps/web run build   # tsc --noEmit, then vite build into apps/web/
 
 Serve `apps/web/dist` from any static HTTP host. `base: './'` allows deployment in a subdirectory ([Vite static deployment](https://vite.dev/guide/static-deploy.html)).
 
-The npm dev, test, build and typecheck commands first run `scripts/generate-validators.mjs`: AJV compiles the five canonical schemas, then Vite bundles the validators and their runtime helpers into a generated ESM module. The browser never compiles schemas at runtime, so the production CSP can forbid dynamic code evaluation. Generated JavaScript is ignored; its TypeScript declarations are checked in. After editing a contract schema while the dev server is running, restart it or run `npm --prefix apps/web run generate:validators` to refresh validation. Direct `vite`, `vitest` or `tsc` invocations require generation first; prefer the npm/Makefile commands.
+The npm dev, test, build and typecheck commands first run `scripts/generate-validators.mjs`: AJV compiles the five canonical schemas, then Vite bundles the validators and their runtime helpers into a generated ESM module. The browser never compiles schemas at runtime, so the production CSP can forbid dynamic code evaluation. Generated JavaScript is ignored; its TypeScript declarations are checked in.
+
+After editing a contract schema while the dev server is running, restart it or run `npm --prefix apps/web run generate:validators` to refresh validation. Direct `vite`, `vitest` or `tsc` invocations require generation first; prefer the npm/Makefile commands.
 
 ## GitHub Pages demo
 
@@ -40,6 +42,9 @@ On manual dispatch from `main`, `.github/workflows/pages.yml` tests and builds t
 - The default QR mode uses a supplied, recognized `officialCard.url`, labelled unverified. Direct provider links need an explicit opt-in.
 - `index.html` carries a Content Security Policy that allows only the Spotify and Apple Music SDK origins; the dev server strips it. Confirm its host list in a real browser with providers connected.
 - Provider scripts load only when the user connects a provider or requests an embedded preview; a scanned QR only selects a card in the loaded deck and never opens anything.
-- All playback choices support QR/song links without sign-in or build credentials. Recognized song links also offer provider embeds on single-card stages: both play hidden with Play/Pause, Back 10 s, Restart and a position slider. Apple's preview file comes from the public iTunes Lookup API; songs without one fall back to an explicitly revealed Apple player. Previews do not provide exact timing. Spotify's loader runs in `public/spotify-preview.html` with its own CSP because it requires eval; the main page's policy stays eval-free. The bridge is trusted same-origin code, not a storage isolation boundary. *Use playback* reuses an existing Eratic authorization when configured; *Enable timed clips* explicitly requests provider authorization. Spotify Free and failed connections retain manual playback. Browser link handling may open the installed app, but the website cannot inherit its login. See [ADR 0014](../../docs/adr/0014-app-first-playback.md).
+- All playback choices support QR/song links without sign-in or build credentials.
+- Recognized song links also offer provider embeds on single-card stages: both play hidden with Play/Pause, Back 10 s, Restart and a position slider. Apple's preview file comes from the public iTunes Lookup API; songs without one fall back to an explicitly revealed Apple player. Previews do not provide exact timing.
+- Spotify's loader runs in `public/spotify-preview.html` with its own CSP because it requires eval; the main page's policy stays eval-free. The bridge is trusted same-origin code, not a storage isolation boundary.
+- *Use playback* reuses an existing Eratic authorization when configured; *Enable timed clips* explicitly requests provider authorization. Spotify Free and failed connections retain manual playback. Browser link handling may open the installed app, but the website cannot inherit its login. See [ADR 0014](../../docs/adr/0014-app-first-playback.md).
 
 Design-idea attribution is kept in comments next to the code and in [docs/ATTRIBUTION.md](../../docs/ATTRIBUTION.md).
